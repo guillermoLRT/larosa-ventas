@@ -13,7 +13,7 @@
 <link rel="icon" href="icon-192.png">
 <title>La Rosa María · Ventas</title>
 <style>
-:root { --bg:#0b0c10; --panel:#14161c; --panel2:#1b1e26; --text:#ece6dc; --muted:#8d877c; --line:rgba(236,230,220,.12); --rose:#e8445a; --ok:#5fd39a; --bad:#ff6b6b; --gold:#ffc56b;
+:root { --bg:#0b0c10; --panel:rgba(20,22,28,.78); --panel2:rgba(27,30,38,.75); --text:#ece6dc; --muted:#8d877c; --line:rgba(236,230,220,.12); --rose:#e8445a; --ok:#5fd39a; --bad:#ff6b6b; --gold:#ffc56b;
   --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif; --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif; --mono:ui-monospace,'SF Mono','Cascadia Mono',Menlo,monospace; }
 * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; -webkit-tap-highlight-color: transparent; }
 html, body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.45; -webkit-text-size-adjust: 100%; }
@@ -88,8 +88,13 @@ svg text { font-family: var(--sans); }
 .mesa-det b { font-weight: 600; }
 .leyg { height: 6px; margin-top: 10px; background: linear-gradient(90deg, #3a1630, #8a1f45, #e8445a, #ff8f5a, #ffd27a); }
 .leyg-t { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+/* fondo */
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: #0b0c10 url('fondo.jpg') 70% center / cover no-repeat; }
+:root[data-tema="claro"] body::before { background: linear-gradient(rgba(244,241,236,.86), rgba(244,241,236,.86)), #f4f1ec url('fondo.jpg') 70% center / cover no-repeat; }
+html, body { background: transparent !important; }
+html { background: var(--bg) !important; }
 /* modo claro */
-:root[data-tema="claro"] { --bg:#f4f1ec; --panel:#fbfaf7; --panel2:#ebe7df; --text:#1d1b18; --muted:#6f6a61; --line:rgba(29,27,24,.13); --rose:#c8324a; --ok:#1f8f5c; --bad:#c93a3a; --gold:#a86d12; }
+:root[data-tema="claro"] { --bg:#f4f1ec; --panel:rgba(251,250,247,.85); --panel2:rgba(235,231,223,.85); --text:#1d1b18; --muted:#6f6a61; --line:rgba(29,27,24,.13); --rose:#c8324a; --ok:#1f8f5c; --bad:#c93a3a; --gold:#a86d12; }
 :root[data-tema="claro"] .hero { background: linear-gradient(135deg, rgba(200,50,74,.10), rgba(200,50,74,.02)); border-color: rgba(200,50,74,.3); }
 :root[data-tema="claro"] .fechas input { color-scheme: light; }
 .act .tm-btn { margin-right: 6px; }
