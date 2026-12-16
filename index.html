@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0c10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="La Rosa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>La Rosa María · Ventas</title>
+<style>
+:root { --bg:#0b0c10; --panel:#14161c; --panel2:#1b1e26; --text:#ece6dc; --muted:#8d877c; --line:rgba(236,230,220,.12); --rose:#e8445a; --ok:#5fd39a; --bad:#ff6b6b; --gold:#ffc56b;
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif; --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif; --mono:ui-monospace,'SF Mono','Cascadia Mono',Menlo,monospace; }
+* { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.45; -webkit-text-size-adjust: 100%; }
+body { padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 28px); max-width: 560px; margin: 0 auto; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.k { font: 600 10.5px/1.2 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 400 31px/1.05 var(--serif); white-space: nowrap; letter-spacing: -.01em; margin-top: 6px; }
+h1 em { color: var(--rose); font-style: italic; }
+.cred { font: italic 12.5px var(--serif); color: var(--muted); margin-top: 4px; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.act { font-size: 12px; color: var(--muted); text-align: right; line-height: 1.35; padding-top: 2px; }
+.act button { margin-top: 6px; border: 1px solid var(--line); padding: 6px 10px; font-size: 12px; color: var(--text); }
+.chips { display: flex; gap: 6px; overflow-x: auto; margin: 20px -18px 0; padding: 0 18px 2px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; padding: 9px 14px; font-size: 13.5px; border: 1px solid var(--line); color: var(--muted); background: var(--panel); }
+.chip.on { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+.per { font-size: 13px; color: var(--muted); margin-top: 12px; }
+.lead { font: 400 19px/1.4 var(--serif); margin-top: 16px; }
+.lead b { font-weight: 600; } .up { color: var(--ok); } .down { color: var(--bad); }
+.hero { margin-top: 18px; padding: 16px 16px 14px; background: linear-gradient(135deg, rgba(232,68,90,.2), rgba(255,197,107,.05)); border: 1px solid rgba(232,68,90,.32); }
+.hero .v { font: 400 42px/1.05 var(--serif); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.lbl { font-size: 12.5px; color: var(--muted); }
+.d { font-size: 12.5px; margin-top: 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.d.up { color: var(--ok); } .d.down { color: var(--bad); }
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.kpi { background: var(--panel); border: 1px solid var(--line); padding: 12px 13px 11px; }
+.kpi .v { font: 400 23px/1.15 var(--serif); margin-top: 3px; font-variant-numeric: tabular-nums; }
+.sec { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); }
+.sec > .k { color: var(--text); margin-bottom: 14px; }
+.nota { font-size: 12.5px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font-family: var(--sans); }
+.fila { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+.fila:last-child { border-bottom: 0; }
+.fila .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fila .v { font-variant-numeric: tabular-nums; font-weight: 600; }
+.fila .s { grid-column: 1 / -1; font-size: 12px; color: var(--muted); display: grid; grid-template-columns: 34% 1fr; gap: 10px; align-items: center; }
+.fila .s .tr { height: 4px; background: var(--panel2); }
+.fila .s i { display: block; height: 4px; background: var(--rose); }
+.dot { display: inline-block; width: 9px; height: 9px; margin-right: 8px; }
+.opbig { font: 650 46px/1 -apple-system,'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif; letter-spacing: -.03em; color: var(--ok); }
+.opbar { display: flex; height: 8px; gap: 2px; margin: 12px 0 8px; }
+.com { background: var(--panel); border: 1px solid var(--line); padding: 12px 13px; margin-top: 8px; }
+.com .m { font-size: 12px; color: var(--muted); border-left: 3px solid; padding-left: 8px; margin-bottom: 6px; }
+.com p { font: 400 15px/1.5 var(--serif); }
+.vacio { color: var(--muted); font-size: 14px; padding: 8px 0; }
+.pie { margin-top: 40px; font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.6; }
+/* pestañas */
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 18px; border: 1px solid var(--line); }
+.tab { padding: 11px 4px; font-size: 14px; color: var(--muted); border-left: 1px solid var(--line); }
+.tab:first-child { border-left: 0; }
+.tab.on { background: var(--rose); color: #fff; font-weight: 600; }
+/* pulso */
+.pk { background: var(--panel); border: 1px solid var(--line); padding: 14px 14px 12px; margin-top: 8px; }
+.pk-t { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+.pk-t i { width: 10px; height: 10px; display: inline-block; background: #59606f; }
+.pk.bien .pk-t i { background: var(--ok); } .pk.ojo .pk-t i { background: var(--gold); } .pk.mal .pk-t i { background: var(--bad); }
+.pk-v { font: 400 30px/1.1 var(--serif); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.pk-d { font-size: 12.5px; color: var(--muted); min-height: 1.2em; }
+.pk.bien .pk-d { color: var(--ok); } .pk.ojo .pk-d { color: var(--gold); } .pk.mal .pk-d { color: var(--bad); }
+.pk-sl { display: flex; justify-content: space-between; font: 500 9.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: rgba(236,230,220,.4); margin: 8px 0 2px; }
+.pk-s { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; margin-top: 6px; }
+.pk-x { font-size: 12px; color: var(--text); min-height: 1.2em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.ley { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 14px; }
+.ley i { width: 9px; height: 9px; display: inline-block; margin-right: 6px; }
+/* food cost */
+.ord { display: flex; gap: 6px; overflow-x: auto; margin: 0 -18px 4px; padding: 0 18px 2px; scrollbar-width: none; }
+.ord::-webkit-scrollbar { display: none; }
+.fcrow { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.fcrow .a { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: baseline; font-size: 14.5px; }
+.fcrow .a .v { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fcrow .b { font-size: 12px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+.fcrow .tr { height: 3px; background: var(--panel2); margin-top: 7px; } .fcrow .tr i { display: block; height: 3px; background: linear-gradient(90deg, #8a1f45, #e8445a, #ffc56b); }
+.fcrow.sin .a { color: var(--muted); }
+.ok-c { color: var(--ok); } .ojo-c { color: var(--gold); } .mal-c { color: var(--bad); }
+.cl { font-size: 11px; padding: 1px 6px; border: 1px solid; margin-left: 6px; white-space: nowrap; }
+.cl.estrella { color: var(--ok); } .cl.caballo { color: var(--gold); } .cl.puzzle { color: #8fb4ff; } .cl.perro { color: var(--bad); }
+details.leyc { margin-top: 14px; background: var(--panel); border: 1px solid var(--line); padding: 12px 13px; }
+details.leyc summary { font-size: 13.5px; cursor: pointer; }
+details.leyc div { margin-top: 10px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+details.leyc b { color: var(--text); font-weight: 600; }
+/* acceso */
+.login { min-height: 78vh; display: flex; flex-direction: column; justify-content: center; }
+.login form { margin-top: 28px; display: grid; gap: 12px; }
+.login input[type=password] { font: inherit; font-size: 17px; color: var(--text); background: var(--panel); border: 1px solid var(--line); padding: 14px 14px; outline: none; }
+.login input[type=password]:focus { border-color: var(--rose); }
+.login label.rec { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+.login label.rec input { width: 18px; height: 18px; accent-color: #e8445a; }
+.btn { background: var(--rose); color: #fff; font-weight: 600; padding: 14px; font-size: 16px; }
+.btn:disabled { opacity: .6; }
+.err { color: var(--bad); font-size: 13.5px; min-height: 1.3em; }
+</style>
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <div class="k">Ventas · Ágora</div>
+  <h1>La Rosa <em>María</em></h1>
+  <div class="cred">App diseñada por Guillermo Rodríguez</div>
+  <form id="f">
+    <input type="password" id="pw" placeholder="Contraseña" autocomplete="current-password" required>
+    <label class="rec"><input type="checkbox" id="rec" checked> Recordar en este móvil</label>
+    <button class="btn" id="entrar">Entrar</button>
+    <div class="err" id="err"></div>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <div class="top">
+    <div>
+      <div class="k">Ventas · Ágora</div>
+      <h1>La Rosa <em>María</em></h1>
+    </div>
+    <div class="act"><span id="upd"></span><br><button id="recargar">Actualizar</button></div>
+  </div>
+  <div class="tabs" id="tabs"><button class="tab on" data-t="ventas">Ventas</button><button class="tab" data-t="pulso">Pulso</button><button class="tab" data-t="fc">Food cost</button></div>
+  <div id="conPer"><div class="chips" id="chips"></div>
+  <div class="per" id="per"></div></div>
+  <div id="v-ventas">
+  <p class="lead" id="lead"></p>
+  <div class="hero"><div class="lbl">Ventas</div><div class="v" id="kv"></div><div class="d" id="kd"></div></div>
+  <div class="kpis" id="kpis"></div>
+  <section class="sec"><div class="k" id="g-t">Evolución</div><div id="graf"></div><div class="nota" id="g-n"></div></section>
+  <section class="sec"><div class="k">Turnos</div><div id="turnos"></div></section>
+  <section class="sec"><div class="k">Zonas</div><div id="zonas"></div></section>
+  <section class="sec"><div class="k">Productos que más facturan</div><div id="prods"></div></section>
+  <section class="sec"><div class="k">Opiniones de clientes</div><div id="ops"></div></section>
+  </div>
+  <div id="v-pulso" hidden></div>
+  <div id="v-fc" hidden></div>
+  <div class="pie">La Rosa María · datos de Ágora, Restoo y AEMET<br>App diseñada por Guillermo Rodríguez · <button id="salir" style="text-decoration:underline;color:inherit;font-size:inherit">Cerrar sesión</button></div>
+</div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const KEY = 'larosa-movil-k';
+  const nf0 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 });
+  const nf1 = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const nf2 = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const eur0 = (v) => nf0.format(v) + ' €', eur2 = (v) => nf2.format(v) + ' €';
+  const pct = (v) => nf1.format(v * 100) + ' %';
+  const k1 = (v) => (Math.abs(v) >= 1000 ? nf1.format(v / 1000) + 'k' : nf0.format(v));
+  const pad = (n) => String(n).padStart(2, '0');
+  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parse = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const addD = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+  const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const DIA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const RAMP = ['#3a1630', '#8a1f45', '#e8445a', '#ff8f5a', '#ffd27a'];
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const lerp = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((x, k) => Math.round(x + (B[k] - x) * t).toString(16).padStart(2, '0')).join(''); };
+  const ramp = (t) => { t = Math.max(0, Math.min(1, t)); const i = Math.min(RAMP.length - 2, Math.floor(t * (RAMP.length - 1))); return lerp(RAMP[i], RAMP[i + 1], t * (RAMP.length - 1) - i); };
+  const TS = [[0, '#3b6cff'], [10, '#38b6d9'], [17, '#7fd6a4'], [23, '#ffd27a'], [30, '#ff7a3c'], [38, '#e8445a']];
+  const colT = (t) => { if (t <= 0) return TS[0][1]; for (let i = 1; i < TS.length; i++) if (t <= TS[i][0]) return lerp(TS[i - 1][1], TS[i][1], (t - TS[i - 1][0]) / (TS[i][0] - TS[i - 1][0])); return TS[TS.length - 1][1]; };
+  const fechaTxt = (s) => { const d = parse(s); return `${d.getDate()} de ${MES[d.getMonth()]}`; };
+  const rangoTxt = (a, b) => { if (a === b) return cap(DIA[parse(a).getDay()]) + ' ' + fechaTxt(a); const A = parse(a), B = parse(b); return A.getMonth() === B.getMonth() ? `Del ${A.getDate()} al ${B.getDate()} de ${MES[B.getMonth()]}` : `Del ${fechaTxt(a)} al ${fechaTxt(b)}`; };
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const ub64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u)));
+
+  let D = null, enc = null, preset = 'mes', tab = 'ventas', fcOrden = 'margen', fcDir = -1;
+
+  async function bajar() {
+    const r = await fetch('datos.enc?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('No se pudieron descargar los datos (' + r.status + ')');
+    enc = await r.json();
+  }
+  async function claveDe(pass) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(enc.salt), iterations: enc.it, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+  }
+  async function abrir(key) {
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(enc.iv) }, key, b64(enc.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  function guardada() { try { const g = JSON.parse(localStorage.getItem(KEY)); return g && g.salt === enc.salt ? g.k : null; } catch (_) { return null; } }
+  async function conGuardada() {
+    const k = guardada(); if (!k) return false;
+    try { const key = await crypto.subtle.importKey('raw', b64(k), 'AES-GCM', false, ['decrypt']); D = await abrir(key); return true; }
+    catch (_) { try { localStorage.removeItem(KEY); } catch (e) {} return false; }
+  }
+
+  async function inicio() {
+    try { await bajar(); } catch (e) { $('#login').hidden = false; $('#err').textContent = e.message; return; }
+    if (await conGuardada()) return mostrar();
+    $('#login').hidden = false; $('#pw').focus();
+  }
+  $('#f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const b = $('#entrar'); b.disabled = true; b.textContent = 'Abriendo…'; $('#err').textContent = '';
+    try {
+      if (!enc) await bajar();
+      const key = await claveDe($('#pw').value);
+      D = await abrir(key);
+      if ($('#rec').checked) { try { localStorage.setItem(KEY, JSON.stringify({ salt: enc.salt, k: ub64(await crypto.subtle.exportKey('raw', key)) })); } catch (_) {} }
+      $('#login').hidden = true; mostrar();
+    } catch (err) { $('#err').textContent = err && err.name === 'OperationError' ? 'Contraseña incorrecta.' : (err.message || 'No se pudo abrir.'); }
+    b.disabled = false; b.textContent = 'Entrar';
+  });
+  $('#salir').addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch (_) {} location.reload(); });
+  $('#recargar').addEventListener('click', async () => {
+    const b = $('#recargar'); b.textContent = '…';
+    try { await bajar(); if (!(await conGuardada())) { location.reload(); return; } mostrar(); } catch (e) { alert(e.message); }
+    b.textContent = 'Actualizar';
+  });
+
+  // ---------- cálculo ----------
+  const PRESETS = [['hoy', 'Hoy'], ['ayer', 'Ayer'], ['7', '7 días'], ['mes', 'Este mes'], ['mesAnt', 'Mes pasado'], ['30', '30 días']];
+  function rango() {
+    const ultimo = D.dias.length ? D.dias[D.dias.length - 1][0] : iso(new Date());
+    const hoy = iso(new Date());
+    const ref = hoy > ultimo ? hoy : ultimo;
+    const r = parse(ref);
+    let from, to, cFrom, cTo, cTxt;
+    if (preset === 'hoy' || preset === 'ayer') {
+      to = from = preset === 'hoy' ? ref : addD(ref, -1);
+      cFrom = cTo = addD(from, -7); cTxt = `el ${DIA[parse(from).getDay()]} anterior`;
+    } else if (preset === '7' || preset === '30') {
+      const n = +preset; to = ultimo; from = addD(to, -(n - 1)); cTo = addD(from, -1); cFrom = addD(cTo, -(n - 1)); cTxt = `los ${n} días anteriores`;
+    } else if (preset === 'mes') {
+      from = iso(new Date(r.getFullYear(), r.getMonth(), 1)); to = ultimo < from ? from : ultimo;
+      const dd = parse(to).getDate();
+      const pm = new Date(r.getFullYear(), r.getMonth() - 1, 1);
+      const dim = new Date(pm.getFullYear(), pm.getMonth() + 1, 0).getDate();
+      cFrom = iso(pm); cTo = iso(new Date(pm.getFullYear(), pm.getMonth(), Math.min(dd, dim))); cTxt = `los mismos días de ${MES[pm.getMonth()]}`;
+    } else {
+      const pm = new Date(r.getFullYear(), r.getMonth() - 1, 1);
+      from = iso(pm); to = iso(new Date(pm.getFullYear(), pm.getMonth() + 1, 0));
+      const pp = new Date(r.getFullYear(), r.getMonth() - 2, 1);
+      cFrom = iso(pp); cTo = iso(new Date(pp.getFullYear(), pp.getMonth() + 1, 0)); cTxt = MES[pp.getMonth()];
+    }
+    return { from, to, cFrom, cTo, cTxt };
+  }
+  const en = (f, a, b) => f >= a && f <= b;
+  function resumen(a, b) {
+    let v = 0, t = 0, n = 0, c = 0, vc = 0;
+    for (const [f, dv, dt] of D.dias) if (en(f, a, b)) { v += dv; t += dt; n++; }
+    for (const [f, , , tv, tc] of D.tur) if (en(f, a, b) && tc > 0) { c += tc; vc += tv; }
+    return { v, t, n, c, tm: t ? v / t : null, gc: c ? vc / c : null };
+  }
+  const vr = (a, b) => (a != null && b ? (a - b) / b : null);
+  const delta = (x) => (x == null ? ['', ''] : Math.abs(x) < 0.0005 ? ['= igual', ''] : [`${x > 0 ? '▲ +' : '▼ '}${nf1.format(x * 100)} %`, x > 0 ? 'up' : 'down']);
+
+  // ---------- pintado ----------
+  function mostrar() {
+    $('#app').hidden = false;
+    const g = new Date(D.gen);
+    $('#upd').textContent = `Actualizado ${g.getDate()} ${MES[g.getMonth()].slice(0, 3)}, ${pad(g.getHours())}:${pad(g.getMinutes())}`;
+    $('#chips').innerHTML = PRESETS.map(([v, t]) => `<button class="chip ${v === preset ? 'on' : ''}" data-p="${v}">${t}</button>`).join('');
+    $('#chips').querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => { preset = b.dataset.p; mostrar(); }));
+    $('#tabs').querySelectorAll('.tab').forEach((b) => { b.classList.toggle('on', b.dataset.t === tab); b.onclick = () => { tab = b.dataset.t; mostrar(); window.scrollTo(0, 0); }; });
+    $('#v-ventas').hidden = tab !== 'ventas'; $('#v-pulso').hidden = tab !== 'pulso'; $('#v-fc').hidden = tab !== 'fc'; $('#conPer').hidden = tab === 'pulso';
+    const R = rango();
+    if (tab === 'pulso') return pulso();
+    if (tab === 'fc') { $('#per').textContent = rangoTxt(R.from, R.to); return foodcost(R); }
+    const cur = resumen(R.from, R.to), cmp = resumen(R.cFrom, R.cTo), hay = cmp.n > 0;
+    $('#per').textContent = `${rangoTxt(R.from, R.to)}${hay ? ' · comparado con ' + R.cTxt : ''}`;
+    if (!cur.n) {
+      $('#lead').textContent = preset === 'hoy' ? 'Todavía no hay ventas de hoy en Ágora.' : 'No hay ventas en este periodo.';
+    } else {
+      const d = vr(cur.v, cmp.v);
+      $('#lead').innerHTML = `Se han vendido <b>${eur0(cur.v)}</b>` + (hay && d != null ? `, <span class="${d > 0 ? 'up' : 'down'}">un ${pct(Math.abs(d))} ${d > 0 ? 'más' : 'menos'}</span> que ${esc(R.cTxt)}.` : '.');
+    }
+    $('#kv').textContent = eur0(cur.v);
+    const [dt, dc] = delta(hay ? vr(cur.v, cmp.v) : null); $('#kd').textContent = dt ? dt + ' vs anterior' : ''; $('#kd').className = 'd ' + dc;
+    const kp = [['Tickets', nf0.format(cur.t), vr(cur.t, cmp.t)], ['Ticket medio', cur.tm != null ? eur2(cur.tm) : '—', vr(cur.tm, cmp.tm)], ['Comensales', cur.c ? nf0.format(cur.c) : '—', vr(cur.c, cmp.c)], ['Gasto / comensal', cur.gc != null ? eur2(cur.gc) : '—', vr(cur.gc, cmp.gc)]];
+    $('#kpis').innerHTML = kp.map(([l, v, x]) => { const [t, c] = delta(hay ? x : null); return `<div class="kpi"><div class="lbl">${l}</div><div class="v">${v}</div><div class="d ${c}">${t}</div></div>`; }).join('');
+    grafico(R);
+    turnos(R); zonas(R); productos(R); opiniones(R);
+  }
+
+  function grafico(R) {
+    const W = 360;
+    if (R.from === R.to) {
+      $('#g-t').textContent = 'Hora a hora';
+      const h = (D.det[R.from] || {}).h || {};
+      const hs = Object.keys(h).map(Number).filter((x) => h[x] > 0).sort((a, b) => a - b);
+      if (!hs.length) { $('#graf').innerHTML = '<div class="vacio">Sin detalle por horas para este día.</div>'; $('#g-n').textContent = ''; return; }
+      const lista = []; for (let x = hs[0]; x <= hs[hs.length - 1]; x++) lista.push(x);
+      const max = Math.max(...lista.map((x) => h[x] || 0)), pw = W / lista.length, bw = pw * 0.72, base = 150;
+      let s = `<svg viewBox="0 0 ${W} 172">`;
+      lista.forEach((x, i) => { const v = h[x] || 0, hb = Math.max(1, (v / max) * 128), cx = i * pw + pw / 2; s += `<rect x="${cx - bw / 2}" y="${base - hb}" width="${bw}" height="${hb}" fill="${ramp(0.15 + 0.85 * v / max)}"/>`; if (v > 0) s += `<text x="${cx}" y="${base - hb - 4}" text-anchor="middle" font-size="8.5" fill="#ece6dc">${k1(v)}</text>`; s += `<text x="${cx}" y="${base + 14}" text-anchor="middle" font-size="9" fill="#8d877c">${x}h</text>`; });
+      $('#graf').innerHTML = s + '</svg>';
+      const top = lista.slice().sort((a, b) => (h[b] || 0) - (h[a] || 0))[0];
+      $('#g-n').textContent = `La hora fuerte fue a las ${top}:00, con ${eur0(h[top])}.`;
+      return;
+    }
+    $('#g-t').textContent = 'Evolución diaria';
+    const dias = D.dias.filter(([f]) => en(f, R.from, R.to));
+    if (!dias.length) { $('#graf').innerHTML = ''; $('#g-n').textContent = ''; return; }
+    const n = dias.length, pw = W / n, bw = pw * 0.76, max = Math.max(...dias.map((d) => d[1]), 1), base = 170;
+    const conT = dias.some(([f]) => D.tiempo[f] && D.tiempo[f][0] != null);
+    const alto = base + (conT ? 70 : 18);
+    let s = `<svg viewBox="0 0 ${W} ${alto}">`;
+    dias.forEach(([f, v], i) => {
+      const cx = i * pw + pw / 2, hb = Math.max(1, (v / max) * 150), dw = parse(f).getDay(), fin = dw === 0 || dw === 6;
+      s += `<rect x="${cx - bw / 2}" y="${base - hb}" width="${bw}" height="${hb}" fill="${ramp(0.12 + 0.5 * v / max)}"/>`;
+      if (n <= 31) { const fs = Math.min(8, bw * 0.75); s += `<text transform="translate(${cx + fs * 0.35},${base - hb + 3}) rotate(-90)" text-anchor="end" font-size="${fs}" font-weight="700" fill="#fff">${k1(v)}</text>`; }
+      if (n <= 31) s += `<text x="${cx}" y="${base - 4}" text-anchor="middle" font-size="${Math.min(8, bw * 0.8)}" font-weight="${fin ? 800 : 500}" fill="#fff" fill-opacity="${fin ? 1 : .7}">${'DLMXJVS'[dw]}</text>`;
+      if (conT) { const w = D.tiempo[f]; if (w && w[0] != null) { const ht = 4 + Math.max(0, w[0]) * 1.9; s += `<rect x="${cx - bw / 2}" y="${base + 1}" width="${bw}" height="${ht}" fill="${colT(w[0])}" opacity=".85"/>`; if (n <= 31) s += `<text x="${cx}" y="${base + ht - 3}" text-anchor="middle" font-size="${Math.min(7, bw * 0.7)}" font-weight="700" fill="#fff">${nf0.format(w[0])}</text>`; } }
+      const dd = parse(f).getDate(); if (n <= 14 || dd === 1 || dd % 5 === 0) s += `<text x="${cx}" y="${alto - 2}" text-anchor="middle" font-size="8.5" fill="#8d877c">${dd}</text>`;
+    });
+    s += `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="rgba(236,230,220,.2)"/>`;
+    $('#graf').innerHTML = s + '</svg>';
+    const mejor = dias.slice().sort((a, b) => b[1] - a[1])[0];
+    $('#g-n').textContent = `Mejor día: ${DIA[parse(mejor[0]).getDay()]} ${fechaTxt(mejor[0])}, ${eur0(mejor[1])}.` + (conT ? ' Bajo la línea, la temperatura media (°C).' : '');
+  }
+
+  const filas = (sel, rows, vacio) => { $(sel).innerHTML = rows.length ? rows.join('') : `<div class="vacio">${vacio}</div>`; };
+  function turnos(R) {
+    const m = new Map(); let tot = 0;
+    for (const [f, n, i, v, c, t] of D.tur) if (en(f, R.from, R.to)) { const e = m.get(n) || { n, i, v: 0, t: 0 }; e.v += v; e.t += t; m.set(n, e); tot += v; }
+    const COL = { Mañana: '#ffd27a', Mediodía: '#ff8f5a', Tarde: '#e8447a', Noche: '#6f5cff' };
+    filas('#turnos', [...m.values()].sort((a, b) => a.i - b.i).filter((e) => e.v).map((e) => `<div class="fila"><span class="n"><span class="dot" style="background:${COL[e.n] || '#8d877c'}"></span>${esc(e.n)}</span><span class="v">${eur0(e.v)}</span><span class="s"><span class="tr"><i style="width:${(100 * e.v / tot).toFixed(1)}%"></i></span><span>${pct(e.v / tot)} · ${e.t} tickets · ticket ${e.t ? eur2(e.v / e.t) : '—'}</span></span></div>`), 'Sin datos de turnos.');
+  }
+  function zonas(R) {
+    const m = new Map(); let tot = 0;
+    for (const [f, , , z] of D.dias) if (en(f, R.from, R.to)) for (const [k, v] of Object.entries(z || {})) { m.set(k, (m.get(k) || 0) + v); tot += v; }
+    const COL = { TERRAZA: '#ffd27a', CANTINA: '#e8445a', SALON: '#b07cff' };
+    filas('#zonas', [...m.entries()].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="fila"><span class="n"><span class="dot" style="background:${COL[k] || '#8d877c'}"></span>${k === 'SALON' ? 'Salón' : cap(k.toLowerCase())}</span><span class="v">${eur0(v)}</span><span class="s"><span class="tr"><i style="width:${(100 * v / tot).toFixed(1)}%"></i></span><span>${pct(v / tot)}</span></span></div>`), 'Sin datos por zona.');
+  }
+  function productos(R) {
+    const m = new Map();
+    for (const [f, d] of Object.entries(D.det)) if (en(f, R.from, R.to)) for (const [n, q, v] of d.p || []) { const e = m.get(n) || { n, q: 0, v: 0 }; e.q += q; e.v += v; m.set(n, e); }
+    const top = [...m.values()].sort((a, b) => b.v - a.v).slice(0, 10);
+    const max = top.length ? top[0].v : 1;
+    filas('#prods', top.map((e, i) => `<div class="fila"><span class="n">${i + 1}. ${esc(e.n)}</span><span class="v">${eur0(e.v)}</span><span class="s"><span class="tr"><i style="width:${(100 * e.v / max).toFixed(1)}%;background:#ffc56b"></i></span><span>${nf0.format(e.q)} uds.</span></span></div>`), 'Sin datos de productos.');
+  }
+  function opiniones(R) {
+    const ops = D.op.filter(([f]) => en(f, R.from, R.to));
+    if (!ops.length) { $('#ops').innerHTML = '<div class="vacio">Sin opiniones de Restoo en este periodo.</div>'; return; }
+    const c = [0, 0, 0, 0]; for (const o of ops) c[o[2]]++;
+    const NOTA = { 3: ['Buena', '#5fd39a'], 2: ['Normal', '#ffc56b'], 1: ['Mala', '#ff6b6b'] };
+    let s = `<div class="opbig">${pct(c[3] / ops.length)}</div><div class="lbl">de opiniones buenas · ${ops.length} opiniones</div>`;
+    s += `<div class="opbar">${[3, 2, 1].map((k) => c[k] ? `<span style="flex:${c[k]};background:${NOTA[k][1]}"></span>` : '').join('')}</div>`;
+    s += `<div class="lbl">${[3, 2, 1].map((k) => `${NOTA[k][0]}: ${c[k]}`).join(' · ')}</div>`;
+    const quejas = ops.filter((o) => o[3]).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 3);
+    if (quejas.length) s += `<div class="nota" style="margin-top:16px">Últimos comentarios (Restoo solo pide comentario cuando la visita no fue buena):</div>` + quejas.map((o) => `<div class="com"><div class="m" style="border-color:${NOTA[o[2]][1]}">${NOTA[o[2]][0]} · ${DIA[parse(o[0]).getDay()]} ${fechaTxt(o[0])}${o[1] != null ? ' · ' + o[1] + ':00' : ''}</div><p>${esc(o[3])}</p></div>`).join('');
+    $('#ops').innerHTML = s;
+  }
+
+
+  // ---------- pulso (calculado en el ordenador con sus ajustes) ----------
+  function pulso() {
+    const P = D.pulso, box = $('#v-pulso');
+    if (!P) { box.innerHTML = '<div class="vacio" style="margin-top:18px">El Pulso llegará con la próxima actualización desde el ordenador.</div>'; return; }
+    const spark = (ys, etq, i0) => {
+      const v = ys.filter((y) => y != null); if (v.length < 2) return '';
+      const mn = Math.min(...v), mx = Math.max(...v), W = 320, H = 50;
+      const X = (i) => 6 + (i * (W - 12)) / Math.max(1, ys.length - 1), Y = (y) => H - 6 - ((y - mn) / (mx - mn || 1)) * (H - 14);
+      const pts = ys.map((y, i) => (y == null ? null : `${X(i).toFixed(1)},${Y(y).toFixed(1)}`)).filter(Boolean);
+      let o = `<svg viewBox="0 0 ${W} ${H}" data-i="${i0}"><polyline points="${pts.join(' ')}" fill="none" stroke="rgba(236,230,220,.45)" stroke-width="1.6"/>`;
+      ys.forEach((y, i) => { if (y != null) o += `<circle cx="${X(i)}" cy="${Y(y)}" r="${i === ys.length - 1 ? 4 : 2.6}" fill="${i === ys.length - 1 ? '#ece6dc' : 'rgba(236,230,220,.55)'}"/><rect x="${X(i) - 14}" y="0" width="28" height="${H}" fill="transparent" data-e="${esc(etq[i])}"/>`; });
+      return o + '</svg>';
+    };
+    box.innerHTML = `<div class="per">Semana cerrada · ${esc(P.titulo)}</div>` + P.kpis.map((k, i) => `<div class="pk ${k.est}"><div class="pk-t"><span>${esc(k.t)}</span><i></i></div><div class="pk-v">${esc(k.v)}</div><div class="pk-d">${esc(k.d)}</div>
+      <div class="pk-sl"><span>Evolución · últimas ${P.n} semanas</span></div>${spark(k.serie, k.etq, i)}<div class="pk-sl"><span>sem. ${esc(P.desde)}</span><span>esta semana ●</span></div><div class="pk-x" id="pkx${i}">Toca un punto para ver su valor</div><div class="pk-s">${esc(k.sub)}</div></div>`).join('')
+      + `<div class="ley"><span><i style="background:var(--ok)"></i>Bien</span><span><i style="background:var(--gold)"></i>Algo por debajo</span><span><i style="background:var(--bad)"></i>Claramente por debajo</span></div><div class="nota">Las ventas se comparan con el objetivo; el resto, con la media de las 4 semanas anteriores. Los ajustes (objetivo, plazas…) se cambian en la app del ordenador.</div>`;
+    box.querySelectorAll('svg[data-i] rect').forEach((r) => r.addEventListener('click', () => { const x = $('#pkx' + r.parentNode.dataset.i); if (x && r.dataset.e) x.textContent = r.dataset.e; }));
+  }
+
+  // ---------- food cost (mismo cálculo que el ordenador) ----------
+  const CLASE = { estrella: ['Estrella', 'Se vende mucho y deja mucho margen', 'Mantenerlo tal cual y en sitio destacado.'], caballo: ['Caballo de batalla', 'Se vende mucho pero deja poco por ración', 'Revisar gramaje, proveedor o guarnición, o subir un poco el precio.'], puzzle: ['Puzzle', 'Deja mucho margen pero se vende poco', 'Mejor sitio en carta y que sala lo recomiende.'], perro: ['Perro', 'Se vende poco y deja poco margen', 'Pensar si sacarlo o rehacerlo.'] };
+  function foodcost(R) {
+    const box = $('#v-fc'), F = D.fc;
+    if (!F) { box.innerHTML = '<div class="vacio" style="margin-top:18px">El food cost llegará con la próxima actualización desde el ordenador.</div>'; return; }
+    const iva = 1 + (F.iva || 0) / 100, obj = (F.obj || 30) / 100, m = new Map();
+    for (const [f, d] of Object.entries(D.det)) if (en(f, R.from, R.to)) for (const [n, q, v, fa] of d.p || []) {
+      if (D.grupos[fa] === 'Bebida' || /^MOD\./.test(fa) || /^TAKEAWAY/.test(fa)) continue;
+      const e = m.get(n) || { n, fa, q: 0, v: 0 }; e.q += q; e.v += v; m.set(n, e);
+    }
+    const filas = [...m.values()].filter((e) => e.v > 0.5 && e.q > 0).map((e) => {
+      const vs = e.v / iva, k = F.costes[e.n], r = { ...e, vs, pm: vs / e.q, k };
+      if (k) { r.c = k[0]; r.ct = k[0] * e.q; r.fc = r.ct / vs; r.mu = r.pm - k[0]; r.mt = vs - r.ct; }
+      return r;
+    });
+    const porFam = new Map(); for (const r of filas) if (r.k) (porFam.get(r.fa) || porFam.set(r.fa, []).get(r.fa)).push(r);
+    for (const xs of porFam.values()) { if (xs.length < 3) continue; const Q = xs.reduce((a, r) => a + r.q, 0), M = xs.reduce((a, r) => a + r.mt, 0), popT = 0.7 * Q / xs.length, mT = M / Q; for (const r of xs) r.clase = r.q >= popT ? (r.mu >= mT ? 'estrella' : 'caballo') : (r.mu >= mT ? 'puzzle' : 'perro'); }
+    if (!filas.length) { box.innerHTML = '<div class="vacio" style="margin-top:18px">No hay ventas de comida en este periodo.</div>'; return; }
+    const tot = filas.reduce((a, r) => a + r.vs, 0), cc = filas.filter((r) => r.k);
+    const vsC = cc.reduce((a, r) => a + r.vs, 0), ctC = cc.reduce((a, r) => a + r.ct, 0), fcT = vsC ? ctC / vsC : null;
+    const col = (x) => (x <= obj ? 'ok' : x <= obj + 0.05 ? 'ojo' : 'mal');
+    const key = { uds: (r) => r.q, fact: (r) => r.vs, margen: (r) => (r.k ? r.mt : null), fc: (r) => (r.k ? r.fc : null) }[fcOrden];
+    filas.sort((a, b) => { const x = key(a), y = key(b); if (x == null || y == null) return x == null && y == null ? b.vs - a.vs : x == null ? 1 : -1; return fcDir < 0 ? y - x : x - y; });
+    const maxK = Math.max(1e-9, ...filas.map((r) => Math.max(0, key(r) || 0)));
+    const nq = (q) => (Number.isInteger(q) ? nf0.format(q) : nf1.format(q));
+    const val = (r) => fcOrden === 'uds' ? nq(r.q) + ' uds.' : fcOrden === 'fact' ? eur0(r.vs) : fcOrden === 'fc' ? (r.k ? pct(r.fc) : '—') : (r.k ? eur0(r.mt) : '—');
+    const fl = fcDir < 0 ? ' ↓' : ' ↑';
+    box.innerHTML = `<div class="kpis">
+        <div class="kpi"><div class="lbl">Food cost teórico</div><div class="v ${fcT == null ? '' : col(fcT) + '-c'}">${fcT == null ? '—' : pct(fcT)}</div><div class="d">Objetivo ${F.obj} %</div></div>
+        <div class="kpi"><div class="lbl">Margen contributivo</div><div class="v">${eur0(vsC - ctC)}</div><div class="d">Ventas − materia prima</div></div>
+        <div class="kpi"><div class="lbl">Ventas de comida</div><div class="v">${eur0(tot)}</div><div class="d">Sin IVA</div></div>
+        <div class="kpi"><div class="lbl">Con escandallo</div><div class="v">${pct(vsC / tot)}</div><div class="d">De las ventas de comida</div></div></div>
+      <div class="nota">Solo comida, sin IVA (${F.iva} %). El food cost y el margen se calculan solo con los platos que tienen escandallo.</div>
+      <section class="sec"><div class="k">Ranking de platos</div>
+      <div class="ord">${[['margen', 'Margen'], ['uds', 'Unidades'], ['fact', 'Facturación'], ['fc', 'Food cost']].map(([k, t]) => `<button class="chip ${fcOrden === k ? 'on' : ''}" data-o="${k}">${t}${fcOrden === k ? fl : ''}</button>`).join('')}</div>
+      ${filas.map((r, i) => `<div class="fcrow ${r.k ? '' : 'sin'}"><div class="a"><span>${i + 1}. ${esc(r.n)}</span><span class="v ${fcOrden === 'fc' && r.k ? col(r.fc) + '-c' : ''}">${val(r)}</span></div>
+        <div class="b">${nq(r.q)} uds. · ${eur0(r.vs)}${r.k ? ` · <span class="${col(r.fc)}-c">FC ${pct(r.fc)}</span> · ${eur2(r.mu)}/ración` : ' · sin escandallo'}${r.clase ? `<span class="cl ${r.clase}">${CLASE[r.clase][0]}</span>` : ''}</div>
+        <div class="tr"><i style="width:${(100 * Math.max(0, key(r) || 0) / maxK).toFixed(1)}%"></i></div></div>`).join('')}
+      <details class="leyc"><summary>Qué significa cada categoría</summary><div>${Object.values(CLASE).map(([t, d, h]) => `<p style="margin-top:6px"><b>${t}:</b> ${d}. ${h}</p>`).join('')}<p style="margin-top:8px">Cada plato se compara con los de su familia (solo familias con al menos 3 platos con coste).</p></div></details>
+      <div class="nota">Costes: ${esc(F.fuente)}. Se cambian en la app del ordenador.</div></section>`;
+    box.querySelectorAll('[data-o]').forEach((b) => (b.onclick = () => { if (fcOrden === b.dataset.o) fcDir = -fcDir; else { fcOrden = b.dataset.o; fcDir = -1; } foodcost(R); }));
+  }
+
+  inicio();
+})();
+</script>
+</body>
+</html>
