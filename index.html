@@ -461,31 +461,34 @@ details.leyc b { color: var(--text); font-weight: 600; }
   // ---------- camareros ----------
   function camareros(R) {
     const m = new Map(); let tot = 0;
-    for (const [f, d] of Object.entries(D.det)) if (en(f, R.from, R.to)) for (const [u, v, n] of d.u || []) { const e = m.get(u) || { u, v: 0, n: 0 }; e.v += v; e.n += n; m.set(u, e); tot += v; }
+    for (const [f, d] of Object.entries(D.det)) if (en(f, R.from, R.to)) for (const [u, v, n] of d.u || []) { const e = m.get(u) || { u, v: 0, n: 0, mg: 0, mv: 0 }; e.v += v; e.n += n; m.set(u, e); tot += v; }
+    for (const [f, d] of Object.entries(D.det)) if (en(f, R.from, R.to) && d.y) for (const [u, y] of Object.entries(d.y)) { const e = m.get(u); if (e) { e.mg += y[4]; e.mv += y[5]; } }
+    let MG = 0, MV = 0; for (const e of m.values()) { MG += e.mg; MV += e.mv; }
     const xs = [...m.values()].filter((e) => e.v > 0).sort((a, b) => b.v - a.v), max = xs.length ? xs[0].v : 1;
     const nom = (s) => s.split(' ').map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w)).join(' ');
-    filas('#cams', xs.map((e) => `<div class="fila"><span class="n">${esc(nom(e.u))}</span><span class="v">${eur0(e.v)}</span><span class="s"><span class="tr"><i style="width:${(100 * e.v / max).toFixed(1)}%;background:#8b6bff"></i></span><span>Ticket medio <b class="tm">${e.n ? eur2(e.v / e.n) : '—'}</b> · ${nf0.format(e.n)} tickets · ${pct(e.v / tot)}</span></span></div>`), 'Sin datos de camareros en este periodo.');
+    filas('#cams', xs.map((e) => `<div class="fila"><span class="n">${esc(nom(e.u))}</span><span class="v">${eur0(e.v)}</span><span class="s"><span class="tr"><i style="width:${(100 * e.v / max).toFixed(1)}%;background:#8b6bff"></i></span><span>Ticket medio <b class="tm">${e.n ? eur2(e.v / e.n) : '—'}</b>${e.mg ? ` · por comensal <b class="tm">${eur2(e.mv / e.mg)}</b>` : ''} · ${nf0.format(e.n)} tickets · ${pct(e.v / tot)}</span></span></div>`), 'Sin datos de camareros en este periodo.');
     const T = xs.reduce((a, e) => a + e.n, 0);
-    if (xs.length) $('#cams').insertAdjacentHTML('beforeend', `<div class="nota">Ticket medio del equipo: ${T ? eur2(tot / T) : '—'}. Según quién cobra cada ticket en Ágora; el ticket medio depende también de cuánta gente hay en la mesa.</div>`);
+    if (xs.length) $('#cams').insertAdjacentHTML('beforeend', `<div class="nota">Equipo: ticket medio ${T ? eur2(tot / T) : '—'}${MG ? ` · por comensal ${eur2(MV / MG)}` : ''}. Según quién cobra cada ticket en Ágora. «Por comensal» cuenta solo las mesas que comen (con algún plato de carta, sin desayunos ni cafés sueltos) y con comensales apuntados: es la comparación más justa, porque no depende del tamaño de la mesa.</div>`);
   }
 
 
-  // ---------- venta adicional (cafés, postres, pan) por camarero ----------
+  // ---------- venta adicional (cafés, postres, pan) por camarero, solo en mesas que comen ----------
   function upsell(R) {
     const m = new Map(); let hay = false;
-    for (const [f, d] of Object.entries(D.det)) if (en(f, R.from, R.to) && d.x) { hay = true; for (const [u, [v, c, p, pa]] of Object.entries(d.x)) { const e = m.get(u) || { u, v: 0, c: 0, p: 0, pa: 0 }; e.v += v; e.c += c; e.p += p; e.pa += pa; m.set(u, e); } }
+    for (const [f, d] of Object.entries(D.det)) if (en(f, R.from, R.to) && d.y) { hay = true; for (const [u, y] of Object.entries(d.y)) { const e = m.get(u) || { u, mt: 0, g: 0, c: 0, p: 0, pan: 0 }; e.mt += y[3]; e.g += y[4]; e.c += y[6]; e.p += y[7]; e.pan += y[8]; m.set(u, e); } }
     if (!hay) { $('#upsell').innerHTML = '<div class="vacio">Llegará con la próxima actualización desde el ordenador.</div>'; return; }
-    const xs = [...m.values()].filter((e) => e.v >= 300).sort((a, b) => b.v - a.v);
-    if (!xs.length) { $('#upsell').innerHTML = '<div class="vacio">Pocas ventas en este periodo para comparar.</div>'; return; }
-    const eq = xs.reduce((a, e) => ({ v: a.v + e.v, c: a.c + e.c, p: a.p + e.p, pa: a.pa + e.pa }), { v: 0, c: 0, p: 0, pa: 0 });
-    const r = (q, v) => (v ? (q / v) * 100 : 0);
-    const R0 = { c: r(eq.c, eq.v), p: r(eq.p, eq.v), pa: r(eq.pa, eq.v) };
-    const cel = (q, v, k) => { const x = r(q, v), d = R0[k] ? x / R0[k] - 1 : 0, c = d >= 0.1 ? 'ok-c' : d <= -0.1 ? 'mal-c' : ''; return `<span class="${c}">${nf1.format(x)}<small>${R0[k] ? (d >= 0 ? '+' : '−') + nf0.format(Math.abs(d * 100)) + ' %' : ''}</small></span>`; };
+    const xs = [...m.values()].filter((e) => e.mt >= 15 && e.g > 0).sort((a, b) => b.mt - a.mt);
+    if (!xs.length) { $('#upsell').innerHTML = '<div class="vacio">Pocas mesas en este periodo para comparar.</div>'; return; }
+    const eq = xs.reduce((a, e) => ({ mt: a.mt + e.mt, g: a.g + e.g, c: a.c + e.c, p: a.p + e.p, pan: a.pan + e.pan }), { mt: 0, g: 0, c: 0, p: 0, pan: 0 });
+    const val = { p: (e) => e.p / e.g, c: (e) => e.c / e.g, pan: (e) => e.pan / e.mt };
+    const R0 = { p: val.p(eq), c: val.c(eq), pan: val.pan(eq) };
+    const fmt = { p: (x) => nf2.format(x), c: (x) => nf2.format(x), pan: (x) => nf0.format(x * 100) + ' %' };
+    const cel = (e, k) => { const x = val[k](e), d = R0[k] ? x / R0[k] - 1 : 0, c = d >= 0.1 ? 'ok-c' : d <= -0.1 ? 'mal-c' : ''; return `<span class="${c}">${fmt[k](x)}<small>${R0[k] ? (d >= 0 ? '+' : '−') + nf0.format(Math.abs(d * 100)) + ' %' : ''}</small></span>`; };
     const nom = (s) => s.split(' ').map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w)).join(' ');
-    $('#upsell').innerHTML = `<div class="up-t h"><span>Por cada 100 € vendidos</span><span>Cafés</span><span>Postres</span><span>Pan</span></div>`
-      + xs.map((e) => `<div class="up-t"><span class="n">${esc(nom(e.u))}</span>${cel(e.c, e.v, 'c')}${cel(e.p, e.v, 'p')}${cel(e.pa, e.v, 'pa')}</div>`).join('')
-      + `<div class="up-t eq"><span class="n">Equipo</span><span>${nf1.format(R0.c)}</span><span>${nf1.format(R0.p)}</span><span>${nf1.format(R0.pa)}</span></div>`
-      + `<div class="nota">Unidades que marca cada camarero por cada 100 € que vende, para comparar aunque unos vendan más que otros. Debajo, la diferencia con la media del equipo: en verde 10 % o más por encima, en rojo 10 % o más por debajo. Cafés incluye infusiones; pan es la cesta de masa madre y el pan con tomate. Ojo: quien hace sobre todo desayunos tendrá más cafés y menos postres. Solo camareros con más de 300 € en el periodo.</div>`;
+    $('#upsell').innerHTML = `<div class="up-t h"><span>Mesas que comen</span><span>Postres / pers.</span><span>Cafés / pers.</span><span>Mesas con pan</span></div>`
+      + xs.map((e) => `<div class="up-t"><span class="n">${esc(nom(e.u))}<small style="color:var(--muted)">${nf0.format(e.mt)} mesas</small></span>${cel(e, 'p')}${cel(e, 'c')}${cel(e, 'pan')}</div>`).join('')
+      + `<div class="up-t eq"><span class="n">Equipo<small>${nf0.format(eq.mt)} mesas</small></span><span>${fmt.p(R0.p)}</span><span>${fmt.c(R0.c)}</span><span>${fmt.pan(R0.pan)}</span></div>`
+      + `<div class="nota">Solo cuenta las mesas que comen: tickets con algún plato de carta (entrantes, clásicos, brasa, platos del día…). Quedan fuera desayunos, tostadas, bocadillos, cafés sueltos y quien solo toma algo en barra. Postres y cafés, por comensal; pan, % de esas mesas que piden cesta de masa madre o pan con tomate. Debajo, la diferencia con el equipo: verde 10 % o más por encima, rojo 10 % o más por debajo. Se asigna a quien cobra el ticket. Solo camareros con 15 mesas o más en el periodo.</div>`;
   }
 
   // ---------- el tiempo (AEMET) ----------
