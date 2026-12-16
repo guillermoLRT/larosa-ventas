@@ -541,7 +541,7 @@ details.leyc b { color: var(--text); font-weight: 600; }
     if (!F) { box.innerHTML = '<div class="vacio" style="margin-top:18px">El food cost llegará con la próxima actualización desde el ordenador.</div>'; return; }
     const iva = 1 + (F.iva || 0) / 100, obj = (F.obj || 30) / 100, m = new Map();
     for (const [f, d] of Object.entries(D.det)) if (en(f, R.from, R.to)) for (const [n, q, v, fa] of d.p || []) {
-      if (D.grupos[fa] === 'Bebida' || /^MOD\./.test(fa) || /^TAKEAWAY/.test(fa)) continue;
+      if (D.grupos[fa] === 'Bebida' || /^MOD\./.test(fa) || /^TAKEAWAY/.test(fa) || ['TOSTADAS', 'BOCADILLOS', 'BOLLERIA Y DULCE'].includes(fa)) continue;
       const e = m.get(n) || { n, fa, q: 0, v: 0 }; e.q += q; e.v += v; m.set(n, e);
     }
     const filas = [...m.values()].filter((e) => e.v > 0.5 && e.q > 0).map((e) => {
@@ -566,7 +566,7 @@ details.leyc b { color: var(--text); font-weight: 600; }
         <div class="kpi"><div class="lbl">Margen contributivo</div><div class="v">${eur0(vsC - ctC)}</div><div class="d">Ventas − materia prima</div></div>
         <div class="kpi"><div class="lbl">Ventas de comida</div><div class="v">${eur0(tot)}</div><div class="d">Sin IVA</div></div>
         <div class="kpi"><div class="lbl">Con escandallo</div><div class="v">${pct(vsC / tot)}</div><div class="d">De las ventas de comida</div></div></div>
-      <div class="nota">Solo comida, sin IVA (${F.iva} %). El food cost y el margen se calculan solo con los platos que tienen escandallo.</div>
+      <div class="nota">Solo comida, sin la carta de desayunos (salvo tartas), sin IVA (${F.iva} %). El food cost y el margen se calculan solo con los platos que tienen escandallo.</div>
       <div class="leyfc">${Object.entries(CLASE).map(([k, [t, d, h]]) => `<div><span class="cl ${k}">${t}</span>${d}. ${h}</div>`).join('')}<div>Cada plato se compara con los de su familia (solo familias con al menos 3 platos con coste).</div></div>
       <section class="sec"><div class="k">Ranking de platos</div>
       <div class="ord">${[['margen', 'Margen'], ['uds', 'Unidades'], ['fact', 'Facturación'], ['fc', 'Food cost']].map(([k, t]) => `<button class="chip ${fcOrden === k ? 'on' : ''}" data-o="${k}">${t}${fcOrden === k ? fl : ''}</button>`).join('')}</div>
