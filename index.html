@@ -62,6 +62,22 @@ svg text { font-family: var(--sans); }
 .com p { font: 400 15px/1.5 var(--serif); }
 .vacio { color: var(--muted); font-size: 14px; padding: 8px 0; }
 .pie { margin-top: 40px; font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.6; }
+/* botones de zona, venta adicional */
+.zbtn { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.zbtn button { padding: 11px 6px; border: 1px solid var(--line); background: var(--panel); font-size: 14px; line-height: 1.25; }
+.zbtn button small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.zbtn button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.zbtn button.on small { color: var(--bg); opacity: .7; }
+.tm { color: var(--text); font-weight: 600; }
+.up-t { display: grid; grid-template-columns: 1fr 58px 58px 58px; gap: 4px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; font-variant-numeric: tabular-nums; }
+.up-t.h { font: 600 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-top: 0; }
+.up-t span:not(:first-child) { text-align: right; }
+.up-t .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.up-t small { display: block; font-size: 10.5px; }
+.up-t.eq { color: var(--muted); }
+.leyfc { margin: 16px 0 4px; display: grid; gap: 8px; }
+.leyfc div { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.leyfc .cl { margin: 0 6px 0 0; }
 /* fechas, sala */
 .fechas { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 10px; }
 .fechas input { font: 15px var(--sans); color: var(--text); background: var(--panel); border: 1px solid var(--line); padding: 9px 8px; width: 100%; color-scheme: dark; }
@@ -153,6 +169,7 @@ details.leyc b { color: var(--text); font-weight: 600; }
   <section class="sec"><div class="k">Sala · facturación por mesa</div><div id="sala"></div></section>
   <section class="sec"><div class="k">Productos que más facturan</div><div id="prods"></div></section>
   <section class="sec"><div class="k">Camareros</div><div id="cams"></div></section>
+  <section class="sec"><div class="k">Venta adicional por camarero</div><div id="upsell"></div></section>
   <section class="sec"><div class="k">El tiempo</div><div id="tiempo"></div></section>
   <section class="sec"><div class="k">Opiniones de clientes</div><div id="ops"></div></section>
   </div>
@@ -190,7 +207,7 @@ details.leyc b { color: var(--text); font-weight: 600; }
   const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
   const ub64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u)));
 
-  let D = null, enc = null, preset = 'mes', tab = 'ventas', fcOrden = 'margen', fcDir = -1;
+  let D = null, enc = null, preset = 'mes', tab = 'ventas', fcOrden = 'margen', fcDir = -1, salaZ = null;
 
   async function bajar() {
     const r = await fetch('datos.enc?t=' + Date.now(), { cache: 'no-store' });
@@ -313,7 +330,7 @@ details.leyc b { color: var(--text); font-weight: 600; }
     const kp = [['Tickets', nf0.format(cur.t), vr(cur.t, cmp.t)], ['Ticket medio', cur.tm != null ? eur2(cur.tm) : '—', vr(cur.tm, cmp.tm)], ['Comensales', cur.c ? nf0.format(cur.c) : '—', vr(cur.c, cmp.c)], ['Gasto / comensal', cur.gc != null ? eur2(cur.gc) : '—', vr(cur.gc, cmp.gc)]];
     $('#kpis').innerHTML = kp.map(([l, v, x]) => { const [t, c] = delta(hay ? x : null); return `<div class="kpi"><div class="lbl">${l}</div><div class="v">${v}</div><div class="d ${c}">${t}</div></div>`; }).join('');
     grafico(R);
-    turnos(R); zonas(R); sala(R); productos(R); camareros(R); tiempo(R); opiniones(R);
+    turnos(R); zonas(R); sala(R); productos(R); camareros(R); upsell(R); tiempo(R); opiniones(R);
   }
 
   function grafico(R) {
@@ -404,8 +421,11 @@ details.leyc b { color: var(--text); font-weight: 600; }
     const ps = [...S.planos].sort((a, b) => (ORDEN[a.n] ?? 9) - (ORDEN[b.n] ?? 9));
     const PU = S.puerta || [0.38, 0.56], TAM = S.mesaTam || {};
     const nomZ = (n) => (n === 'SALÓN' ? 'Salón' : cap(n.toLowerCase()));
-    let html = '';
-    for (const p of ps) {
+    const totZ = (p) => p.t.reduce((a, t) => { const e = mesas.get(sinAc(p.n) + '|' + t[0]); return a + (e ? e.v : 0); }, 0);
+    let html = `<div class="zbtn">${ps.map((p) => { const t = totZ(p); return `<button data-z="${esc(p.n)}" class="${salaZ === p.n ? 'on' : ''}">${nomZ(p.n)}<small>${eur0(t)} · ${total ? pct(t / total) : '0 %'}</small></button>`; }).join('')}</div>`;
+    if (!ps.some((p) => p.n === salaZ)) salaZ = null;
+    if (!salaZ) html += '<div class="nota">Toca una zona para ver su plano con lo que ha facturado cada mesa.</div>';
+    for (const p of ps.filter((x) => x.n === salaZ)) {
       const AW = 360, s0 = AW / p.w, Hp = p.h * s0, g = p.n === 'CANTINA' ? 180 : 0;
       const X = (px) => (g ? p.w - px : px) * s0, Y = (py) => 2 + (g ? p.h - py : py) * s0;
       let o = `<svg viewBox="-2 0 ${AW + 4} ${Hp + 4}"><rect x="0" y="2" width="${AW}" height="${Hp}" fill="#1c2029" stroke="#4a5266" stroke-width="${p.n === 'TERRAZA' ? 0.6 : 1.4}"/>`;
@@ -427,13 +447,14 @@ details.leyc b { color: var(--text); font-weight: 600; }
         if (v > 0) o += `<text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="6.4" font-weight="700" fill="${txt}">${k1(v)}</text>`;
         o += `<rect x="${cx - 13}" y="${cy - 13}" width="26" height="26" fill="transparent"/></g>`;
       }
-      html += `<div class="sala-z">${nomZ(p.n)}<span>${eur0(tot)} · ${total ? pct(tot / total) : '0 %'}</span></div>` + o + '</svg>';
+      html += `<div style="margin-top:12px"></div>` + o + '</svg>';
+      const top = [...mesas.values()].filter((e) => e.v > 0 && sinAc(e.z) === sinAc(p.n)).sort((a, b) => b.v - a.v).slice(0, 5);
+      html += `<div class="leyg"></div><div class="leyg-t"><span>menos</span><span>facturación de cada mesa</span><span>más</span></div>`;
+      html += `<div class="mesa-det" id="mesa-det">Toca una mesa para ver su detalle.</div>`;
+      if (top.length) html += `<div class="nota">Las que más facturan en ${nomZ(p.n).toLowerCase()}: ${top.map((e) => `${esc(e.m)} (${eur0(e.v)})`).join(', ')}.</div>`;
     }
-    const top = [...mesas.values()].filter((e) => e.v > 0).sort((a, b) => b.v - a.v).slice(0, 5);
-    html += `<div class="leyg"></div><div class="leyg-t"><span>menos</span><span>facturación de cada mesa</span><span>más</span></div>`;
-    html += `<div class="mesa-det" id="mesa-det">Toca una mesa para ver su detalle.</div>`;
-    if (top.length) html += `<div class="nota">Las que más facturan: ${top.map((e) => `${esc(e.m)} (${eur0(e.v)})`).join(', ')}.</div>`;
     box.innerHTML = html;
+    box.querySelectorAll('.zbtn button').forEach((b) => (b.onclick = () => { salaZ = salaZ === b.dataset.z ? null : b.dataset.z; sala(R); }));
     box.querySelectorAll('g.mesa').forEach((gm) => gm.addEventListener('click', () => { const [a, b] = gm.dataset.d.split('|'); $('#mesa-det').innerHTML = `<b>${esc(a)}</b><br>${esc(b)}`; }));
   }
 
@@ -443,8 +464,28 @@ details.leyc b { color: var(--text); font-weight: 600; }
     for (const [f, d] of Object.entries(D.det)) if (en(f, R.from, R.to)) for (const [u, v, n] of d.u || []) { const e = m.get(u) || { u, v: 0, n: 0 }; e.v += v; e.n += n; m.set(u, e); tot += v; }
     const xs = [...m.values()].filter((e) => e.v > 0).sort((a, b) => b.v - a.v), max = xs.length ? xs[0].v : 1;
     const nom = (s) => s.split(' ').map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w)).join(' ');
-    filas('#cams', xs.map((e) => `<div class="fila"><span class="n">${esc(nom(e.u))}</span><span class="v">${eur0(e.v)}</span><span class="s"><span class="tr"><i style="width:${(100 * e.v / max).toFixed(1)}%;background:#8b6bff"></i></span><span>${pct(e.v / tot)} · ${nf0.format(e.n)} tickets · ticket ${e.n ? eur2(e.v / e.n) : '—'}</span></span></div>`), 'Sin datos de camareros en este periodo.');
-    if (xs.length) $('#cams').insertAdjacentHTML('beforeend', '<div class="nota">Según quién cobra cada ticket en Ágora.</div>');
+    filas('#cams', xs.map((e) => `<div class="fila"><span class="n">${esc(nom(e.u))}</span><span class="v">${eur0(e.v)}</span><span class="s"><span class="tr"><i style="width:${(100 * e.v / max).toFixed(1)}%;background:#8b6bff"></i></span><span>Ticket medio <b class="tm">${e.n ? eur2(e.v / e.n) : '—'}</b> · ${nf0.format(e.n)} tickets · ${pct(e.v / tot)}</span></span></div>`), 'Sin datos de camareros en este periodo.');
+    const T = xs.reduce((a, e) => a + e.n, 0);
+    if (xs.length) $('#cams').insertAdjacentHTML('beforeend', `<div class="nota">Ticket medio del equipo: ${T ? eur2(tot / T) : '—'}. Según quién cobra cada ticket en Ágora; el ticket medio depende también de cuánta gente hay en la mesa.</div>`);
+  }
+
+
+  // ---------- venta adicional (cafés, postres, pan) por camarero ----------
+  function upsell(R) {
+    const m = new Map(); let hay = false;
+    for (const [f, d] of Object.entries(D.det)) if (en(f, R.from, R.to) && d.x) { hay = true; for (const [u, [v, c, p, pa]] of Object.entries(d.x)) { const e = m.get(u) || { u, v: 0, c: 0, p: 0, pa: 0 }; e.v += v; e.c += c; e.p += p; e.pa += pa; m.set(u, e); } }
+    if (!hay) { $('#upsell').innerHTML = '<div class="vacio">Llegará con la próxima actualización desde el ordenador.</div>'; return; }
+    const xs = [...m.values()].filter((e) => e.v >= 300).sort((a, b) => b.v - a.v);
+    if (!xs.length) { $('#upsell').innerHTML = '<div class="vacio">Pocas ventas en este periodo para comparar.</div>'; return; }
+    const eq = xs.reduce((a, e) => ({ v: a.v + e.v, c: a.c + e.c, p: a.p + e.p, pa: a.pa + e.pa }), { v: 0, c: 0, p: 0, pa: 0 });
+    const r = (q, v) => (v ? (q / v) * 100 : 0);
+    const R0 = { c: r(eq.c, eq.v), p: r(eq.p, eq.v), pa: r(eq.pa, eq.v) };
+    const cel = (q, v, k) => { const x = r(q, v), d = R0[k] ? x / R0[k] - 1 : 0, c = d >= 0.1 ? 'ok-c' : d <= -0.1 ? 'mal-c' : ''; return `<span class="${c}">${nf1.format(x)}<small>${R0[k] ? (d >= 0 ? '+' : '−') + nf0.format(Math.abs(d * 100)) + ' %' : ''}</small></span>`; };
+    const nom = (s) => s.split(' ').map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w)).join(' ');
+    $('#upsell').innerHTML = `<div class="up-t h"><span>Por cada 100 € vendidos</span><span>Cafés</span><span>Postres</span><span>Pan</span></div>`
+      + xs.map((e) => `<div class="up-t"><span class="n">${esc(nom(e.u))}</span>${cel(e.c, e.v, 'c')}${cel(e.p, e.v, 'p')}${cel(e.pa, e.v, 'pa')}</div>`).join('')
+      + `<div class="up-t eq"><span class="n">Equipo</span><span>${nf1.format(R0.c)}</span><span>${nf1.format(R0.p)}</span><span>${nf1.format(R0.pa)}</span></div>`
+      + `<div class="nota">Unidades que marca cada camarero por cada 100 € que vende, para comparar aunque unos vendan más que otros. Debajo, la diferencia con la media del equipo: en verde 10 % o más por encima, en rojo 10 % o más por debajo. Cafés incluye infusiones; pan es la cesta de masa madre y el pan con tomate. Ojo: quien hace sobre todo desayunos tendrá más cafés y menos postres. Solo camareros con más de 300 € en el periodo.</div>`;
   }
 
   // ---------- el tiempo (AEMET) ----------
@@ -523,12 +564,12 @@ details.leyc b { color: var(--text); font-weight: 600; }
         <div class="kpi"><div class="lbl">Ventas de comida</div><div class="v">${eur0(tot)}</div><div class="d">Sin IVA</div></div>
         <div class="kpi"><div class="lbl">Con escandallo</div><div class="v">${pct(vsC / tot)}</div><div class="d">De las ventas de comida</div></div></div>
       <div class="nota">Solo comida, sin IVA (${F.iva} %). El food cost y el margen se calculan solo con los platos que tienen escandallo.</div>
+      <div class="leyfc">${Object.entries(CLASE).map(([k, [t, d, h]]) => `<div><span class="cl ${k}">${t}</span>${d}. ${h}</div>`).join('')}<div>Cada plato se compara con los de su familia (solo familias con al menos 3 platos con coste).</div></div>
       <section class="sec"><div class="k">Ranking de platos</div>
       <div class="ord">${[['margen', 'Margen'], ['uds', 'Unidades'], ['fact', 'Facturación'], ['fc', 'Food cost']].map(([k, t]) => `<button class="chip ${fcOrden === k ? 'on' : ''}" data-o="${k}">${t}${fcOrden === k ? fl : ''}</button>`).join('')}</div>
       ${filas.map((r, i) => `<div class="fcrow ${r.k ? '' : 'sin'}"><div class="a"><span>${i + 1}. ${esc(r.n)}</span><span class="v ${fcOrden === 'fc' && r.k ? col(r.fc) + '-c' : ''}">${val(r)}</span></div>
         <div class="b">${nq(r.q)} uds. · ${eur0(r.vs)}${r.k ? ` · <span class="${col(r.fc)}-c">FC ${pct(r.fc)}</span> · ${eur2(r.mu)}/ración` : ' · sin escandallo'}${r.clase ? `<span class="cl ${r.clase}">${CLASE[r.clase][0]}</span>` : ''}</div>
         <div class="tr"><i style="width:${(100 * Math.max(0, key(r) || 0) / maxK).toFixed(1)}%"></i></div></div>`).join('')}
-      <details class="leyc"><summary>Qué significa cada categoría</summary><div>${Object.values(CLASE).map(([t, d, h]) => `<p style="margin-top:6px"><b>${t}:</b> ${d}. ${h}</p>`).join('')}<p style="margin-top:8px">Cada plato se compara con los de su familia (solo familias con al menos 3 platos con coste).</p></div></details>
       <div class="nota">Costes: ${esc(F.fuente)}. Se cambian en la app del ordenador.</div></section>`;
     box.querySelectorAll('[data-o]').forEach((b) => (b.onclick = () => { if (fcOrden === b.dataset.o) fcDir = -fcDir; else { fcOrden = b.dataset.o; fcDir = -1; } foodcost(R); }));
   }
