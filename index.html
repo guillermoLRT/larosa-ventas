@@ -88,6 +88,11 @@ svg text { font-family: var(--sans); }
 .mesa-det b { font-weight: 600; }
 .leyg { height: 6px; margin-top: 10px; background: linear-gradient(90deg, #3a1630, #8a1f45, #e8445a, #ff8f5a, #ffd27a); }
 .leyg-t { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+/* modo claro */
+:root[data-tema="claro"] { --bg:#f4f1ec; --panel:#fbfaf7; --panel2:#ebe7df; --text:#1d1b18; --muted:#6f6a61; --line:rgba(29,27,24,.13); --rose:#c8324a; --ok:#1f8f5c; --bad:#c93a3a; --gold:#a86d12; }
+:root[data-tema="claro"] .hero { background: linear-gradient(135deg, rgba(200,50,74,.10), rgba(200,50,74,.02)); border-color: rgba(200,50,74,.3); }
+:root[data-tema="claro"] .fechas input { color-scheme: light; }
+.act .tm-btn { margin-right: 6px; }
 /* pestañas */
 .tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 18px; border: 1px solid var(--line); }
 .tab { padding: 11px 4px; font-size: 14px; color: var(--muted); border-left: 1px solid var(--line); }
@@ -101,7 +106,7 @@ svg text { font-family: var(--sans); }
 .pk-v { font: 400 30px/1.1 var(--serif); margin-top: 4px; font-variant-numeric: tabular-nums; }
 .pk-d { font-size: 12.5px; color: var(--muted); min-height: 1.2em; }
 .pk.bien .pk-d { color: var(--ok); } .pk.ojo .pk-d { color: var(--gold); } .pk.mal .pk-d { color: var(--bad); }
-.pk-sl { display: flex; justify-content: space-between; font: 500 9.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: rgba(236,230,220,.4); margin: 8px 0 2px; }
+.pk-sl { display: flex; justify-content: space-between; font: 500 9.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); opacity: .8; margin: 8px 0 2px; }
 .pk-s { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; margin-top: 6px; }
 .pk-x { font-size: 12px; color: var(--text); min-height: 1.2em; margin-top: 2px; font-variant-numeric: tabular-nums; }
 .ley { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 14px; }
@@ -138,7 +143,7 @@ details.leyc b { color: var(--text); font-weight: 600; }
 <div id="login" class="login" hidden>
   <div class="k">Ventas · Ágora</div>
   <h1>La Rosa <em>María</em></h1>
-  <div class="cred">App diseñada por Guillermo Rodríguez</div>
+  <div class="cred">Diseñada y desarrollada por Guillermo Rodríguez</div>
   <form id="f">
     <input type="password" id="pw" placeholder="Contraseña" autocomplete="current-password" required>
     <label class="rec"><input type="checkbox" id="rec" checked> Recordar en este móvil</label>
@@ -153,7 +158,7 @@ details.leyc b { color: var(--text); font-weight: 600; }
       <div class="k">Ventas · Ágora</div>
       <h1>La Rosa <em>María</em></h1>
     </div>
-    <div class="act"><span id="upd"></span><br><button id="recargar">Actualizar</button></div>
+    <div class="act"><span id="upd"></span><br><button id="tema" class="tm-btn" title="Cambiar a modo claro">☀</button><button id="recargar">Actualizar</button></div>
   </div>
   <div class="tabs" id="tabs"><button class="tab on" data-t="ventas">Ventas</button><button class="tab" data-t="pulso">Pulso</button><button class="tab" data-t="fc">Food cost</button></div>
   <div id="conPer"><div class="chips" id="chips"></div>
@@ -175,12 +180,23 @@ details.leyc b { color: var(--text); font-weight: 600; }
   </div>
   <div id="v-pulso" hidden></div>
   <div id="v-fc" hidden></div>
-  <div class="pie">La Rosa María · datos de Ágora, Restoo y AEMET<br>App diseñada por Guillermo Rodríguez · <button id="salir" style="text-decoration:underline;color:inherit;font-size:inherit">Cerrar sesión</button></div>
+  <div class="pie">La Rosa María · datos de Ágora, Restoo y AEMET<br>Diseñada y desarrollada por Guillermo Rodríguez · v1.2 · 2026<br> <button id="salir" style="text-decoration:underline;color:inherit;font-size:inherit">Cerrar sesión</button></div>
 </div>
 
 <script>
 (() => {
   const $ = (s) => document.querySelector(s);
+  // modo claro / oscuro
+  let claro = (() => { try { return localStorage.getItem('larosa-movil-tema') === 'claro'; } catch (_) { return false; } })();
+  const TX = (a) => (claro ? `rgba(29,27,24,${a})` : `rgba(236,230,220,${a})`);
+  const C = () => (claro ? { mut: '#6f6a61', suelo: '#e4dfd6', pared: '#a39d92', vacio: '#d3cec5' } : { mut: '#8d877c', suelo: '#1c2029', pared: '#4a5266', vacio: '#262a34' });
+  function aplicarTema() {
+    document.documentElement.dataset.tema = claro ? 'claro' : 'oscuro';
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = claro ? '#f4f1ec' : '#0b0c10';
+    const b = $('#tema'); if (b) { b.textContent = claro ? '☾' : '☀'; b.title = claro ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'; }
+  }
+  aplicarTema();
+  $('#tema').addEventListener('click', () => { claro = !claro; try { localStorage.setItem('larosa-movil-tema', claro ? 'claro' : 'oscuro'); } catch (_) {} aplicarTema(); if (D) mostrar(); });
   const KEY = 'larosa-movil-k';
   const nf0 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 });
   const nf1 = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -343,7 +359,7 @@ details.leyc b { color: var(--text); font-weight: 600; }
       const lista = []; for (let x = hs[0]; x <= hs[hs.length - 1]; x++) lista.push(x);
       const max = Math.max(...lista.map((x) => h[x] || 0)), pw = W / lista.length, bw = pw * 0.72, base = 150;
       let s = `<svg viewBox="0 0 ${W} 172">`;
-      lista.forEach((x, i) => { const v = h[x] || 0, hb = Math.max(1, (v / max) * 128), cx = i * pw + pw / 2; s += `<rect x="${cx - bw / 2}" y="${base - hb}" width="${bw}" height="${hb}" fill="${ramp(0.15 + 0.85 * v / max)}"/>`; if (v > 0) s += `<text x="${cx}" y="${base - hb - 4}" text-anchor="middle" font-size="8.5" fill="#ece6dc">${k1(v)}</text>`; s += `<text x="${cx}" y="${base + 14}" text-anchor="middle" font-size="9" fill="#8d877c">${x}h</text>`; });
+      lista.forEach((x, i) => { const v = h[x] || 0, hb = Math.max(1, (v / max) * 128), cx = i * pw + pw / 2; s += `<rect x="${cx - bw / 2}" y="${base - hb}" width="${bw}" height="${hb}" fill="${ramp(0.15 + 0.85 * v / max)}"/>`; if (v > 0) s += `<text x="${cx}" y="${base - hb - 4}" text-anchor="middle" font-size="8.5" fill="${TX(1)}">${k1(v)}</text>`; s += `<text x="${cx}" y="${base + 14}" text-anchor="middle" font-size="9" fill="${C().mut}">${x}h</text>`; });
       $('#graf').innerHTML = s + '</svg>';
       const top = lista.slice().sort((a, b) => (h[b] || 0) - (h[a] || 0))[0];
       $('#g-n').textContent = `La hora fuerte fue a las ${top}:00, con ${eur0(h[top])}.`;
@@ -362,9 +378,9 @@ details.leyc b { color: var(--text); font-weight: 600; }
       if (n <= 31) { const fs = Math.min(8, bw * 0.75); s += `<text transform="translate(${cx + fs * 0.35},${base - hb + 3}) rotate(-90)" text-anchor="end" font-size="${fs}" font-weight="700" fill="#fff">${k1(v)}</text>`; }
       if (n <= 31) s += `<text x="${cx}" y="${base - 4}" text-anchor="middle" font-size="${Math.min(8, bw * 0.8)}" font-weight="${fin ? 800 : 500}" fill="#fff" fill-opacity="${fin ? 1 : .7}">${'DLMXJVS'[dw]}</text>`;
       if (conT) { const w = D.tiempo[f]; if (w && w[0] != null) { const ht = 4 + Math.max(0, w[0]) * 1.9; s += `<rect x="${cx - bw / 2}" y="${base + 1}" width="${bw}" height="${ht}" fill="${colT(w[0])}" opacity=".85"/>`; if (n <= 31) s += `<text x="${cx}" y="${base + ht - 3}" text-anchor="middle" font-size="${Math.min(7, bw * 0.7)}" font-weight="700" fill="#fff">${nf0.format(w[0])}</text>`; } }
-      const dd = parse(f).getDate(); if (n <= 14 || dd === 1 || dd % 5 === 0) s += `<text x="${cx}" y="${alto - 2}" text-anchor="middle" font-size="8.5" fill="#8d877c">${dd}</text>`;
+      const dd = parse(f).getDate(); if (n <= 14 || dd === 1 || dd % 5 === 0) s += `<text x="${cx}" y="${alto - 2}" text-anchor="middle" font-size="8.5" fill="${C().mut}">${dd}</text>`;
     });
-    s += `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="rgba(236,230,220,.2)"/>`;
+    s += `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="${TX(.2)}"/>`;
     $('#graf').innerHTML = s + '</svg>';
     const mejor = dias.slice().sort((a, b) => b[1] - a[1])[0];
     $('#g-n').textContent = `Mejor día: ${DIA[parse(mejor[0]).getDay()]} ${fechaTxt(mejor[0])}, ${eur0(mejor[1])}.` + (conT ? ' Bajo la línea, la temperatura media (°C).' : '');
@@ -428,19 +444,19 @@ details.leyc b { color: var(--text); font-weight: 600; }
     for (const p of ps.filter((x) => x.n === salaZ)) {
       const AW = 360, s0 = AW / p.w, Hp = p.h * s0, g = p.n === 'CANTINA' ? 180 : 0;
       const X = (px) => (g ? p.w - px : px) * s0, Y = (py) => 2 + (g ? p.h - py : py) * s0;
-      let o = `<svg viewBox="-2 0 ${AW + 4} ${Hp + 4}"><rect x="0" y="2" width="${AW}" height="${Hp}" fill="#1c2029" stroke="#4a5266" stroke-width="${p.n === 'TERRAZA' ? 0.6 : 1.4}"/>`;
-      if (p.n !== 'TERRAZA') o += `<rect x="${AW * PU[0]}" y="1" width="${AW * (PU[1] - PU[0])}" height="2.6" fill="#1c2029"/>`;
+      let o = `<svg viewBox="-2 0 ${AW + 4} ${Hp + 4}"><rect x="0" y="2" width="${AW}" height="${Hp}" fill="${C().suelo}" stroke="${C().pared}" stroke-width="${p.n === 'TERRAZA' ? 0.6 : 1.4}"/>`;
+      if (p.n !== 'TERRAZA') o += `<rect x="${AW * PU[0]}" y="1" width="${AW * (PU[1] - PU[0])}" height="2.6" fill="${C().suelo}"/>`;
       if (p.n !== 'TERRAZA') for (const [x0, y0, x1, y1] of p.e || []) {
         const a = Math.max(0, x0), b = Math.max(0, y0), c = Math.min(p.w, x1), d = Math.min(p.h, y1); if (c <= a || d <= b) continue;
         const xa = Math.min(X(a), X(c)), xb = Math.max(X(a), X(c)), ya = Math.min(Y(b), Y(d)), yb = Math.max(Y(b), Y(d)), pa = AW * PU[0], pb = AW * PU[1];
         const tr = [[xa, xb]]; if (xb > pa && xa < pb) { if (p.n === 'SALÓN') continue; tr.length = 0; if (xa < pa) tr.push([xa, pa]); if (xb > pb) tr.push([pb, xb]); }
-        for (const [u, v] of tr) if (v - u > 1) o += `<rect x="${u}" y="${ya}" width="${v - u}" height="${yb - ya}" fill="#4a5266" opacity=".75"/>`;
+        for (const [u, v] of tr) if (v - u > 1) o += `<rect x="${u}" y="${ya}" width="${v - u}" height="${yb - ya}" fill="${C().pared}" opacity=".75"/>`;
       }
       let tot = 0;
       for (const [name, shape, px, py, rot] of p.t) {
         const [fw, fh] = TAM[shape] || [49, 49], e = mesas.get(sinAc(p.n) + '|' + name), v = e ? e.v : 0; tot += v;
         const cx = X(px + fw / 2), cy = Y(py + fh / 2), w = (fw - 6) * s0, hh = (fh - 6) * s0, t = v / max;
-        const col = v > 0 ? ramp(0.15 + 0.85 * Math.sqrt(t)) : '#262a34', txt = t > 0.5 ? '#2a1a12' : '#fff';
+        const col = v > 0 ? ramp(0.15 + 0.85 * Math.sqrt(t)) : C().vacio, txt = t > 0.5 ? '#2a1a12' : '#fff';
         const det = e ? `Mesa ${name} · ${nomZ(p.n)}|${eur0(v)} · ${e.n} tickets · ticket ${e.n ? eur2(v / e.n) : '—'}${e.g ? ' · ' + e.g + ' comensales' : ''} · ${e.dias} días` : `Mesa ${name} · ${nomZ(p.n)}|Sin ventas en este periodo`;
         o += `<g class="mesa" data-d="${esc(det)}"><g transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${rot + g})"><rect x="${-w / 2}" y="${-hh / 2}" width="${w}" height="${hh}" fill="${col}"/></g>`;
         o += `<text x="${cx}" y="${cy - (v > 0 ? 1 : -2)}" text-anchor="middle" font-size="5.6" fill="${txt}" fill-opacity=".85">${esc(name)}</text>`;
@@ -524,8 +540,8 @@ details.leyc b { color: var(--text); font-weight: 600; }
       const mn = Math.min(...v), mx = Math.max(...v), W = 320, H = 50;
       const X = (i) => 6 + (i * (W - 12)) / Math.max(1, ys.length - 1), Y = (y) => H - 6 - ((y - mn) / (mx - mn || 1)) * (H - 14);
       const pts = ys.map((y, i) => (y == null ? null : `${X(i).toFixed(1)},${Y(y).toFixed(1)}`)).filter(Boolean);
-      let o = `<svg viewBox="0 0 ${W} ${H}" data-i="${i0}"><polyline points="${pts.join(' ')}" fill="none" stroke="rgba(236,230,220,.45)" stroke-width="1.6"/>`;
-      ys.forEach((y, i) => { if (y != null) o += `<circle cx="${X(i)}" cy="${Y(y)}" r="${i === ys.length - 1 ? 4 : 2.6}" fill="${i === ys.length - 1 ? '#ece6dc' : 'rgba(236,230,220,.55)'}"/><rect x="${X(i) - 14}" y="0" width="28" height="${H}" fill="transparent" data-e="${esc(etq[i])}"/>`; });
+      let o = `<svg viewBox="0 0 ${W} ${H}" data-i="${i0}"><polyline points="${pts.join(' ')}" fill="none" stroke="${TX(.45)}" stroke-width="1.6"/>`;
+      ys.forEach((y, i) => { if (y != null) o += `<circle cx="${X(i)}" cy="${Y(y)}" r="${i === ys.length - 1 ? 4 : 2.6}" fill="${i === ys.length - 1 ? TX(1) : TX(.55)}"/><rect x="${X(i) - 14}" y="0" width="28" height="${H}" fill="transparent" data-e="${esc(etq[i])}"/>`; });
       return o + '</svg>';
     };
     box.innerHTML = `<div class="per">Semana cerrada · ${esc(P.titulo)}</div>` + P.kpis.map((k, i) => `<div class="pk ${k.est}"><div class="pk-t"><span>${esc(k.t)}</span><i></i></div><div class="pk-v">${esc(k.v)}</div><div class="pk-d">${esc(k.d)}</div>
