@@ -93,6 +93,8 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: 
 :root[data-tema="claro"] body::before { background: linear-gradient(rgba(244,241,236,.86), rgba(244,241,236,.86)), #f4f1ec url('fondo.jpg') 70% center / cover no-repeat; }
 html, body { background: transparent !important; }
 html { background: var(--bg) !important; }
+/* 5ª tarjeta a lo ancho */
+.kpis .kpi:nth-child(5) { grid-column: 1 / -1; }
 /* modo claro */
 :root[data-tema="claro"] { --bg:#f4f1ec; --panel:rgba(251,250,247,.85); --panel2:rgba(235,231,223,.85); --text:#1d1b18; --muted:#6f6a61; --line:rgba(29,27,24,.13); --rose:#c8324a; --ok:#1f8f5c; --bad:#c93a3a; --gold:#a86d12; }
 :root[data-tema="claro"] .hero { background: linear-gradient(135deg, rgba(200,50,74,.10), rgba(200,50,74,.02)); border-color: rgba(200,50,74,.3); }
@@ -310,8 +312,9 @@ details.leyc b { color: var(--text); font-weight: 600; }
   function resumen(a, b) {
     let v = 0, t = 0, n = 0, c = 0, vc = 0;
     for (const [f, dv, dt] of D.dias) if (en(f, a, b)) { v += dv; t += dt; n++; }
-    for (const [f, , , tv, tc] of D.tur) if (en(f, a, b) && tc > 0) { c += tc; vc += tv; }
-    return { v, t, n, c, tm: t ? v / t : null, gc: c ? vc / c : null };
+    let cs = 0, vs = 0;
+    for (const [f, tn, , tv, tc] of D.tur) if (en(f, a, b) && tc > 0) { c += tc; vc += tv; if (!/^ma/i.test(tn || '')) { cs += tc; vs += tv; } }
+    return { v, t, n, c, tm: t ? v / t : null, gc: c ? vc / c : null, gcSD: cs ? vs / cs : null };
   }
   const vr = (a, b) => (a != null && b ? (a - b) / b : null);
   const delta = (x) => (x == null ? ['', ''] : Math.abs(x) < 0.0005 ? ['= igual', ''] : [`${x > 0 ? '▲ +' : '▼ '}${nf1.format(x * 100)} %`, x > 0 ? 'up' : 'down']);
@@ -348,7 +351,7 @@ details.leyc b { color: var(--text); font-weight: 600; }
     }
     $('#kv').textContent = eur0(cur.v);
     const [dt, dc] = delta(hay ? vr(cur.v, cmp.v) : null); $('#kd').textContent = dt ? dt + ' vs anterior' : ''; $('#kd').className = 'd ' + dc;
-    const kp = [['Tickets', nf0.format(cur.t), vr(cur.t, cmp.t)], ['Ticket medio', cur.tm != null ? eur2(cur.tm) : '—', vr(cur.tm, cmp.tm)], ['Comensales', cur.c ? nf0.format(cur.c) : '—', vr(cur.c, cmp.c)], ['Gasto / comensal', cur.gc != null ? eur2(cur.gc) : '—', vr(cur.gc, cmp.gc)]];
+    const kp = [['Tickets', nf0.format(cur.t), vr(cur.t, cmp.t)], ['Ticket medio', cur.tm != null ? eur2(cur.tm) : '—', vr(cur.tm, cmp.tm)], ['Comensales', cur.c ? nf0.format(cur.c) : '—', vr(cur.c, cmp.c)], ['Gasto / comensal', cur.gc != null ? eur2(cur.gc) : '—', vr(cur.gc, cmp.gc)], ['Gasto / comensal sin desayuno', cur.gcSD != null ? eur2(cur.gcSD) : '—', vr(cur.gcSD, cmp.gcSD)]];
     $('#kpis').innerHTML = kp.map(([l, v, x]) => { const [t, c] = delta(hay ? x : null); return `<div class="kpi"><div class="lbl">${l}</div><div class="v">${v}</div><div class="d ${c}">${t}</div></div>`; }).join('');
     grafico(R);
     turnos(R); zonas(R); sala(R); productos(R); camareros(R); upsell(R); tiempo(R); opiniones(R);
